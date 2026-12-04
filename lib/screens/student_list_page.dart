@@ -13,8 +13,15 @@ class StudentListPage extends StatefulWidget {
 
 class _StudentListPageState extends State<StudentListPage> {
   final _searchController = TextEditingController();
+  late final Stream<List<StudentModel>> _studentsStream;
   StudentModel? _searchResult;
   bool _hasSearched = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _studentsStream = context.read<StudentManagementProvider>().studentsStream;
+  }
 
   @override
   void dispose() {
@@ -98,7 +105,6 @@ class _StudentListPageState extends State<StudentListPage> {
 
   @override
   Widget build(BuildContext context) {
-    final provider = context.read<StudentManagementProvider>();
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.pink,
@@ -127,6 +133,14 @@ class _StudentListPageState extends State<StudentListPage> {
                       labelText: 'Search by student ID',
                       border: OutlineInputBorder(),
                     ),
+                    onChanged: (value) {
+                      if (_hasSearched) {
+                        setState(() {
+                          _hasSearched = false;
+                          _searchResult = null;
+                        });
+                      }
+                    },
                     onSubmitted: (_) => _search(),
                   ),
                 ),
@@ -134,20 +148,9 @@ class _StudentListPageState extends State<StudentListPage> {
               ],
             ),
           ),
-          if (_hasSearched)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child:
-                  _searchResult == null
-                      ? const Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text('No student found for that ID.'),
-                      )
-                      : _studentTile(_searchResult!),
-            ),
           Expanded(
             child: StreamBuilder<List<StudentModel>>(
-              stream: provider.studentsStream,
+              stream: _studentsStream,
               builder: (context, snapshot) {
                 if (snapshot.hasError) {
                   return Center(
@@ -157,9 +160,20 @@ class _StudentListPageState extends State<StudentListPage> {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return const Center(child: CircularProgressIndicator());
                 }
-                final students = snapshot.data ?? [];
+                final students =
+                    _hasSearched
+                        ? (_searchResult == null
+                            ? <StudentModel>[]
+                            : [_searchResult!])
+                        : snapshot.data ?? [];
                 if (students.isEmpty) {
-                  return const Center(child: Text('No students found.'));
+                  return Center(
+                    child: Text(
+                      _hasSearched
+                          ? 'No student found for that ID.'
+                          : 'No students found.',
+                    ),
+                  );
                 }
                 return ListView.builder(
                   padding: const EdgeInsets.all(10),
