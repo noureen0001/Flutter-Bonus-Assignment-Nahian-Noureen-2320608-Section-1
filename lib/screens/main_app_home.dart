@@ -106,7 +106,10 @@ class _MainAppHomeState extends State<MainAppHome> {
                 height: 200,
                 width: 160,
                 color: Colors.amber,
-                child: Image.network(AppConstant.natureImage),
+                child: Image.network(
+                  AppConstant.natureImage,
+                  fit: BoxFit.cover,
+                ),
               ),
 
               Spacer(),
@@ -115,8 +118,8 @@ class _MainAppHomeState extends State<MainAppHome> {
                 height: 200,
                 width: 170,
                 color: Colors.pink,
-                child: Image.asset(
-                  AppConstant.appNatureImage,
+                child: Image.network(
+                  AppConstant.natureImage,
                   fit: BoxFit.cover,
                 ),
               ),
